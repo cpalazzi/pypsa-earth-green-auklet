@@ -27,13 +27,20 @@ OPTS = sys.argv[1] if len(sys.argv) > 1 else "Co2zero-3h-NH3-TD30-Caverns"
 OUTDIR = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT.parents[1] / "green-caribou-paper/paper/images"
 NAME = "co2_zero_nh3"
 
+# Generators and hydro come first; then each storage process takes two shades of one hue, lighter for
+# its charging plant and darker for its discharging plant, so that each pair sits together in the pies
+# and in the key's second column. The battery is red because mustard and grey sat too close to solar,
+# biomass and the AC lines, and offshore wind is a mid blue because its light blue sat too close to
+# run-of-river hydro. Checked as OKLab distances for normal and colour-blind vision (green-caribou-paper
+# DEVELOPMENT_NOTES.md, "Figure 7(a): battery wedges and colours", 3 and 7 December 2026).
 TECH_COLORS = {
-    "solar": "#f9d71c", "onwind": "#235ebc", "offwind-ac": "#6895dd", "offwind-dc": "#74c6f2",
+    "solar": "#f9d71c", "onwind": "#235ebc", "offwind-ac": "#6895dd", "offwind-dc": "#4a9de8",
     "ror": "#78d4cf", "OCGT": "#e05b5b", "CCGT": "#d35050", "coal": "#545454", "lignite": "#826a4a",
     "nuclear": "#ff8c00", "oil": "#2a2a2a", "biomass": "#baa741", "geothermal": "#ba91b1",
-    "H2 electrolysis": "#ff29d2", "CCGT H2": "#c251ae", "NH3 synthesis": "#46a88c", "CCGT NH3": "#1b5e4a",
-    "battery charger": "#999999", "battery discharger": "#dab813",
-    "H2": "#ff29d2", "NH3": "#46a88c", "battery": "#999999", "hydro": "#08306b", "hydro storage": "#08306b",
+    "hydro storage": "#08306b",
+    "battery charger": "#aa1a0d", "battery discharger": "#5c0300",
+    "H2 electrolysis": "#ff29d2", "CCGT H2": "#8b3186", "NH3 synthesis": "#46a88c", "CCGT NH3": "#1b5e4a",
+    "H2": "#ff29d2", "NH3": "#46a88c", "battery": "#aa1a0d", "hydro": "#08306b",
 }
 NOT_CAPACITY = {"DC", "B2B", "H2 pipeline", "NH3 pipeline", "H2 compressor", "H2 store discharge"}
 # Legend names for readers of the paper.
