@@ -168,9 +168,11 @@ def plot_soc(n, path):
         if carrier in soc:
             bottom.plot(soc.index, soc[carrier] / 1e6, color=TECH_COLORS[carrier], linewidth=0.8, label=label)
     bottom.set_ylabel("State of charge (TWh)")
-    for ax, loc in ((top, "center right"), (bottom, "upper right")):
+    # Headroom above the battery trace, which spans the whole year, so its key does not cover it.
+    bottom.set_ylim(0, 1.35 * bottom.get_ylim()[1])
+    for ax, loc, ncol in ((top, "center right", 1), (bottom, "upper right", 2)):
         ax.grid(alpha=0.3)
-        ax.legend(loc=loc, frameon=False)
+        ax.legend(loc=loc, ncol=ncol, frameon=False)
         ax.yaxis.set_major_locator(mticker.MaxNLocator(5))
     fig.autofmt_xdate()
     fig.savefig(path, dpi=200, bbox_inches="tight")
