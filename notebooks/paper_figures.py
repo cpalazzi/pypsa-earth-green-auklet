@@ -63,20 +63,22 @@ def capacity_by_bus(n):
     output = n.generators_t.p.mul(n.snapshot_weightings.generators, axis=0).sum().groupby(n.generators.carrier).sum()
     gens = gens[gens.carrier.map(output).fillna(0.0) > 1e5]
     cap = gens.groupby(["bus", "carrier"]).p_nom_opt.sum().unstack(fill_value=0.0)
-    ac = set(n.buses.index[n.buses.carrier == "AC"])
+    # Electricity buses: the AC buses and the DC buses of the clustered network, which also carry
+    # generators and batteries (2 GW of the 86 GW of batteries in the zero-CO2 run with caverns).
+    nodes = set(n.buses.index[n.buses.carrier.isin(["AC", "DC"])])
     links = n.links[~n.links.carrier.isin(NOT_CAPACITY)].copy()
 
-    def ac_bus(row):
+    def node_bus(row):
         for col in ("bus0", "bus1"):
-            if row[col] in ac:
+            if row[col] in nodes:
                 return row[col]
         for col in ("bus0", "bus1"):
             for suffix in (" H2", " NH3"):
-                if row[col].endswith(suffix) and row[col].removesuffix(suffix) in ac:
+                if row[col].endswith(suffix) and row[col].removesuffix(suffix) in nodes:
                     return row[col].removesuffix(suffix)
         return None
 
-    links["bus"] = links.apply(ac_bus, axis=1)
+    links["bus"] = links.apply(node_bus, axis=1)
     links = links.dropna(subset=["bus"])
     links["out"] = links.p_nom_opt * links.efficiency.fillna(1.0)
     su = n.storage_units[n.storage_units.carrier != "H2 cavern"].assign(carrier="hydro storage")
