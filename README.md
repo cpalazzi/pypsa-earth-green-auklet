@@ -18,7 +18,7 @@ The fork is kept so that the papers' runs can be reproduced; it is not maintaine
 - The cost file is set per scenario (`costs.file`). The 2030 cost sets come from the Danish Energy Agency's technology catalogues (`pypsa-earth/data/costs_dea2030.csv`) and from technology-data (`build_costs_td.py`).
 - Fixes for pumped-hydro storage durations, hydro capacities, duplicated OpenStreetMap lines and links, and the ratings of merged HVDC (high-voltage direct current) links, reported upstream in issues #2072 to #2075.
 
-[DEVELOPMENT_NOTES.md](DEVELOPMENT_NOTES.md) records every change and the green-caribou runs. The scenario configs are in `pypsa-earth/configs/scenarios/`. The green-caribou runs use the configs whose names contain `phs`, listed in `arc/runs/2026-12-27.tsv`, except those that also contain `nuclear`, which belong to the follow-up study.
+The commit history records every change. The scenario configs are in `pypsa-earth/configs/scenarios/`. The green-caribou runs use the configs whose names contain `phs`, listed in `arc/runs/2026-12-27.tsv`, except those that also contain `nuclear`, which belong to the follow-up study.
 
 ## Quick Start
 
@@ -81,12 +81,12 @@ pypsa-earth-green-auklet/
 │   ├── jobs/01_build_profiles.sh        # Step 1: build renewable profiles
 │   ├── jobs/02_build_networks_and_solve_power.sh  # Step 2: power build + solve
 │   └── README.md                         # ARC documentation
-├── notebooks/                            # Analysis notebooks
-│   ├── 000_arc_run_steps.ipynb          # ARC workflow example
-│   └── 001_run_analysis.ipynb           # Results analysis
+├── notebooks/                            # Analysis notebooks and scripts
+│   ├── 01_run_analysis.ipynb            # Results analysis
+│   ├── paper_metrics.py, paper_facts.py # Numbers of the green-caribou paper
+│   └── paper_figures.py                 # Figures of the green-caribou paper
 ├── results/                              # Model results (gitignored, keep via .gitkeep)
 ├── local_setup.sh                        # Local environment setup
-├── DEVELOPMENT_NOTES.md                  # Development notes + test plan
 └── README.md                             # This file
 ```
 
@@ -350,7 +350,6 @@ rsync -av <user>@arc-login.arc.ox.ac.uk:/data/<group>/<user>/pypsa-earth-green-a
 
 ## Documentation
 
-- **[DEVELOPMENT_NOTES.md](DEVELOPMENT_NOTES.md)**: Development notes, testing plan, and validation checklist
 - **[arc/README.md](arc/README.md)**: ARC cluster usage guide
 
 ## Requirements
@@ -400,10 +399,6 @@ bash arc/arc_initial_setup.sh
 # Wait for environment build
 squeue -u <user>
 ```
-
-## Troubleshooting
-
-See [DEVELOPMENT_NOTES.md](DEVELOPMENT_NOTES.md) for the validation checklist and troubleshooting steps.
 
 ## Contributing
 
