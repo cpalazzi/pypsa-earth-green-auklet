@@ -13,6 +13,7 @@ The fork is kept so that the papers' runs can be reproduced; it is not maintaine
 
 - Ammonia: synthesis (Haber-Bosch, with its electricity use), liquid ammonia tanks, ammonia CCGTs (combined-cycle gas turbines that burn ammonia) and ammonia pipelines between nodes, in `pypsa-earth/scripts/add_extra_components.py`.
 - Hydrogen: hydrogen-to-power through hydrogen CCGTs in place of fuel cells, hydrogen pipelines with a cost factor for submarine sections, and salt caverns at nodes with salt (`build_h2_cavern_potentials.py`).
+- New pumped hydro: a reservoir, whose size is chosen, and a reversible pump-turbine at nodes with existing hydro, up to the realisable potential found by the European Commission's Joint Research Centre (`build_phs_potentials.py`), in `add_extra_components.py` and `solve_network.py`. Scenarios switch it on with `electricity: new_phs: potentials`.
 - Nuclear capacity can be extended.
 - The cost file is set per scenario (`costs.file`). The 2030 cost sets come from the Danish Energy Agency's technology catalogues (`pypsa-earth/data/costs_dea2030.csv`) and from technology-data (`build_costs_td.py`).
 - Fixes for pumped-hydro storage durations, hydro capacities, duplicated OpenStreetMap lines and links, and the ratings of merged HVDC (high-voltage direct current) links, reported upstream in issues #2072 to #2075.

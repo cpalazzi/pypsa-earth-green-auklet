@@ -287,6 +287,71 @@ def attach_stores(n, costs, config):
         )
 
 
+def attach_new_pumped_hydro(n, costs, config):
+    """
+    Add new pumped hydro plants at the nodes of `electricity: new_phs: potentials`,
+    in scenarios that set it.
+
+    The store holds the energy of the water in the upper reservoir, up to the node's
+    potential, and the optimiser chooses its storage duration. One reversible pump-turbine
+    fills and empties it: its cost, per MW of electricity, is on the pump link, and
+    solve_network.py gives the turbine link the same electrical rating, as for the battery
+    inverter. Costs and efficiencies are the cost file's "Pumped-Storage-Hydro" rows.
+    """
+    new_phs = config["electricity"].get("new_phs")
+    if not new_phs:
+        return
+
+    potentials = pd.read_csv(new_phs["potentials"], index_col=0).e_nom_max_MWh
+    nodes = potentials.index
+    reservoirs = costs.loc["Pumped-Storage-Hydro-store"]
+    pump_turbine = costs.loc["Pumped-Storage-Hydro-bicharger"]
+
+    phs_buses_i = n.madd(
+        "Bus",
+        nodes + " PHS",
+        carrier="PHS",
+        **{k: n.buses.loc[nodes, k].values for k in ["x", "y", "country"]},
+    )
+
+    n.madd(
+        "Store",
+        phs_buses_i,
+        bus=phs_buses_i,
+        carrier="PHS",
+        e_nom_extendable=True,
+        e_nom_max=potentials.values,
+        e_cyclic=True,
+        capital_cost=reservoirs.capital_cost,
+    )
+
+    n.madd(
+        "Link",
+        phs_buses_i + " pump",
+        bus0=nodes,
+        bus1=phs_buses_i,
+        carrier="PHS pump",
+        p_nom_extendable=True,
+        efficiency=pump_turbine.efficiency,
+        capital_cost=pump_turbine.capital_cost,
+    )
+
+    n.madd(
+        "Link",
+        phs_buses_i + " turbine",
+        bus0=phs_buses_i,
+        bus1=nodes,
+        carrier="PHS turbine",
+        p_nom_extendable=True,
+        efficiency=pump_turbine.efficiency,
+    )
+
+    logger.info(
+        f"Added new pumped hydro at {len(nodes)} nodes, up to "
+        f"{potentials.sum() / 1e6:.1f} TWh"
+    )
+
+
 def attach_ammonia_stores(n, costs, config):
     """
     Add NH3 buses, stores and ammonia-synthesis links at every AC bus that
@@ -639,6 +704,7 @@ if __name__ == "__main__":
     attach_ammonia_stores(n, costs, config)
     attach_ammonia_ccgt(n, costs, config)
     attach_ammonia_pipelines(n, costs, config, transmission_efficiency)
+    attach_new_pumped_hydro(n, costs, config)
 
     add_nice_carrier_names(n, config=snakemake.config)
 

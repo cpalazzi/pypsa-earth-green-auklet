@@ -534,23 +534,30 @@ def add_battery_constraints(n):
     """
     Add constraint ensuring that charger = discharger, i.e.
     1 * charger_size - efficiency * discharger_size = 0
+    for the battery inverter and the reversible pump-turbine of new pumped hydro.
     """
     if not n.links.p_nom_extendable.any():
         return
 
-    discharger_bool = n.links.index.str.contains("battery discharger")
-    charger_bool = n.links.index.str.contains("battery charger")
+    for charger, discharger, name in (
+        ("battery charger", "battery discharger", "Link-charger_ratio"),
+        ("PHS pump", "PHS turbine", "Link-pump_ratio"),
+    ):
+        discharger_bool = n.links.index.str.contains(discharger)
+        charger_bool = n.links.index.str.contains(charger)
 
-    dischargers_ext = n.links[discharger_bool].query("p_nom_extendable").index
-    chargers_ext = n.links[charger_bool].query("p_nom_extendable").index
+        dischargers_ext = n.links[discharger_bool].query("p_nom_extendable").index
+        chargers_ext = n.links[charger_bool].query("p_nom_extendable").index
+        if chargers_ext.empty:
+            continue
 
-    eff = n.links.efficiency[dischargers_ext].values
-    lhs = (
-        n.model["Link-p_nom"].loc[chargers_ext]
-        - n.model["Link-p_nom"].loc[dischargers_ext] * eff
-    )
+        eff = n.links.efficiency[dischargers_ext].values
+        lhs = (
+            n.model["Link-p_nom"].loc[chargers_ext]
+            - n.model["Link-p_nom"].loc[dischargers_ext] * eff
+        )
 
-    n.model.add_constraints(lhs == 0, name="Link-charger_ratio")
+        n.model.add_constraints(lhs == 0, name=name)
 
 
 def add_RES_constraints(n, res_share, config):
