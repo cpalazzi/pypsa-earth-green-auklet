@@ -7,7 +7,8 @@ Usage: .venv/bin/python notebooks/paper_figures.py [OPTS] [OUTDIR] [NETWORKS]
 
 The map follows notebook 01 (capacity by bus, output basis). It leaves out load-shedding
 pseudo-generators, transmission links (DC, B2B, pipelines) and the internal hydrogen store links. New
-pumped hydro is counted with the existing plants, once, at its turbines' output.
+pumped hydro is counted with the existing plants, once, at its turbines' output. The state of charge is shown over
+the year for the seasonal stores, and over four typical weeks for the stores that cycle within days.
 """
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ import cartopy.crs as ccrs
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import numpy as np
@@ -152,36 +154,54 @@ def plot_map(n, path):
     plt.close(fig)
 
 
+def typical_weeks(n, carriers=("battery", "PHS"), weeks=4):
+    """The four weeks, from a Monday, in which these stores cycle at the rate closest to their year's average."""
+    w = n.snapshot_weightings.generators
+    discharged = {}
+    for carrier in carriers:
+        stores = n.stores.index[n.stores.carrier == carrier]
+        discharged[carrier] = n.stores_t.p[stores].clip(lower=0).mul(w, axis=0).sum(axis=1)
+    discharged = pd.DataFrame(discharged)
+    discharged = discharged.loc[:, discharged.sum() > 0]
+    length = pd.Timedelta(weeks=weeks)
+    starts = pd.date_range(n.snapshots[0], n.snapshots[-1] - length, freq="W-MON")
+    share = weeks * 7 * 24 / w.sum()
+    deviation = {start: (discharged[(discharged.index >= start) & (discharged.index < start + length)].sum()
+                         / (share * discharged.sum()) - 1).abs().max() for start in starts}
+    start = min(deviation, key=deviation.get)
+    print(f"typical weeks from {start:%d %b}: cycling within {100 * deviation[start]:.1f} % of the year's average")
+    return start, start + length
+
+
 def plot_soc(n, path):
     soc = n.stores_t.e.T.groupby(n.stores.carrier).sum().T
-    fig, (top, bottom) = plt.subplots(2, 1, figsize=(12, 6), sharex=True, gridspec_kw={"height_ratios": [3, 2]})
-    # Stores in TWh on one axis: hydro reservoirs and hydrogen caverns (storage units) and ammonia tanks.
-    hydro = n.storage_units.index[n.storage_units.carrier == "hydro"]
-    if len(hydro):
-        top.plot(soc.index, n.storage_units_t.state_of_charge[hydro].sum(axis=1) / 1e6,
-                 color=TECH_COLORS["hydro"], linewidth=1.4, label="Hydro reservoirs")
-    caverns = n.storage_units.index[n.storage_units.carrier == "H2 cavern"]
-    if len(caverns):
-        top.plot(soc.index, n.storage_units_t.state_of_charge[caverns].sum(axis=1) / 1e6,
-                 color=TECH_COLORS["H2"], linewidth=1.4, label="H$_2$ caverns")
+    fig, (top, bottom) = plt.subplots(2, 1, figsize=(12, 5), gridspec_kw={"height_ratios": [3, 2], "hspace": 0.3})
+    # Seasonal stores over the year: hydro reservoirs and hydrogen caverns (storage units) and ammonia tanks.
+    for carrier, label, color in (("hydro", "Hydro reservoirs", "hydro"), ("H2 cavern", "H$_2$ caverns", "H2")):
+        units = n.storage_units.index[n.storage_units.carrier == carrier]
+        if len(units):
+            top.plot(soc.index, n.storage_units_t.state_of_charge[units].sum(axis=1) / 1e6,
+                     color=TECH_COLORS[color], linewidth=1.4, label=label)
     if "NH3" in soc:
         top.plot(soc.index, soc["NH3"] / 1e6, color=TECH_COLORS["NH3"], linewidth=1.4, label="NH$_3$")
-    top.set_ylabel("State of charge (TWh)")
-    pumped = n.storage_units_t.state_of_charge[n.storage_units.index[n.storage_units.carrier == "PHS"]].sum(axis=1)
-    if "PHS" in soc:
-        pumped = pumped + soc["PHS"]
-    traces = {"battery": ("Battery", soc.get("battery")), "hydro": ("Pumped hydro", pumped), "H2": ("H$_2$ tanks", soc.get("H2"))}
-    for carrier, (label, trace) in traces.items():
-        if trace is not None:
-            bottom.plot(soc.index, trace / 1e6, color=TECH_COLORS[carrier], linewidth=0.8, label=label)
-    bottom.set_ylabel("State of charge (TWh)")
-    # Headroom above the battery trace, which spans the whole year, so its key does not cover it.
-    bottom.set_ylim(0, 1.35 * bottom.get_ylim()[1])
+    top.xaxis.set_major_locator(mdates.MonthLocator(bymonth=range(1, 13, 2)))
+    top.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    # Stores that cycle within days, over four typical weeks, which the upper panel shades.
+    start, end = typical_weeks(n)
+    top.axvspan(start, end, color="#ececec", zorder=0)
+    weeks = soc[(soc.index >= start) & (soc.index <= end)]
+    for carrier, label, color in (("battery", "Battery", "battery"), ("PHS", "New pumped hydro", "hydro"), ("H2", "H$_2$ tanks", "H2")):
+        if carrier in weeks:
+            bottom.plot(weeks.index, weeks[carrier] / 1e6, color=TECH_COLORS[color], linewidth=1.4, label=label)
+    bottom.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=mdates.MO))
+    bottom.xaxis.set_major_formatter(mdates.DateFormatter("%-d %b"))
+    # Headroom above the battery trace, which reaches its capacity almost every day, so the key does not cover it.
+    bottom.set_ylim(0, 1.3 * bottom.get_ylim()[1])
     for ax, loc, ncol in ((top, "center right", 1), (bottom, "upper right", 3)):
+        ax.set_ylabel("State of charge (TWh)")
         ax.grid(alpha=0.3)
         ax.legend(loc=loc, ncol=ncol, frameon=False)
         ax.yaxis.set_major_locator(mticker.MaxNLocator(5))
-    fig.autofmt_xdate()
     fig.savefig(path, dpi=200, bbox_inches="tight")
     plt.close(fig)
 
