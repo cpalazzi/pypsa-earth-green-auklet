@@ -1,16 +1,20 @@
-"""Facts quoted in the text of the green-caribou paper's PyPSA-Earth comparison (Section 3.5).
+"""Facts quoted in the text of the green-caribou paper's PyPSA-Earth comparison (Section 3.4, Appendix F).
 
-Table 6 comes from paper_metrics.py; this script gives the other numbers in the text and in
-Table 7: store cycling and charging/discharging times, the hydro reservoir swing, ammonia
-dispatch by month, nuclear output, and gas use and CO2 under the carbon price.
+The table of results by scenario comes from paper_metrics.py; this script gives the other numbers:
+store cycling and charging/discharging times, where the stores are, the hydro reservoir swing, ammonia
+dispatch by month, nuclear output, gas use and CO2 under the carbon price, and the surplus electricity
+that the ammonia chain uses.
 
-Usage: .venv/bin/python notebooks/paper_facts.py [results directory]
+Usage: .venv/bin/python notebooks/paper_facts.py [SET] [NETWORKS]     as in paper_metrics.py
 
 Definitions, as in the paper:
 - Cycling frequency f: energy charged into a carrier's stores over the year (equal to the energy
   discharged, since the stores are cyclic and lossless) divided by their energy capacity.
 - Charging and discharging times: energy capacity divided by the charging or discharging power,
-  both on the store side (charger, synthesis or compressor output; discharger or CCGT input).
+  both on the store side (charger, pump, synthesis or compressor output; discharger, turbine or CCGT
+  input).
+- Surplus electricity: at each node and in each time step, the wind, solar and run-of-river output that
+  is available but not used, compared with the electricity drawn by electrolysis and ammonia synthesis.
 """
 import sys
 from pathlib import Path
@@ -18,22 +22,19 @@ from pathlib import Path
 import pandas as pd
 import pypsa
 
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "results/europe-year-140/networks"
-SCENARIOS = {
-    "base": "Co2zero-3h-TD30",
-    "base+h2": "Co2zero-3h-H2-TD30-Caverns",
-    "base+h2+nh3": "Co2zero-3h-NH3-TD30-Caverns",
-    "co2_price": "Co2nocap-Ep60-3h-NH3-TD30-Caverns",
-    "cheap_batteries": "Co2zero-3h-NH3-TD30-Caverns-CheapBatt",
-}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from paper_metrics import RESULTS, SCENARIOS, SET  # noqa: E402
+
 # store carrier: (charging link carrier, discharging link carrier)
 STORE_LINKS = {
     "battery": ("battery charger", "battery discharger"),
+    "PHS": ("PHS pump", "PHS turbine"),
     "NH3": ("NH3 synthesis", "CCGT NH3"),
     "H2": ("H2 compressor", "H2 store discharge"),
 }
 FOSSIL = ["CCGT", "OCGT", "coal", "lignite", "oil"]
+VRE = ["solar", "onwind", "offwind-ac", "offwind-dc", "ror"]
+SURPLUS_PRICE = 1.0  # EUR/MWh: below it, a node's price shows that more renewable output is available than used
 CO2_PRICE = 60.0  # EUR/t in co2_price
 
 
@@ -78,6 +79,70 @@ def cavern_facts(n):
     }
 
 
+def by_country(capacity, unit, top=5):
+    """The countries with most of a capacity in MWh or MW, given in units of `unit` MWh or MW."""
+    total = capacity.groupby(capacity.index.str[:2]).sum().sort_values(ascending=False) / unit
+    return ", ".join(f"{c} {v:.2f}" for c, v in total.head(top).items() if v >= 0.005)
+
+
+def pumped_hydro_facts(n):
+    w = n.snapshot_weightings.generators
+    row = {}
+    old = n.storage_units[n.storage_units.carrier == "PHS"]
+    energy = (old.p_nom_opt * old.max_hours).sum()
+    if energy > 0:
+        row["existing_PHS_cycles"] = n.storage_units_t.p_dispatch[old.index].div(old.efficiency_dispatch).mul(w, axis=0).sum().sum() / energy
+    new = n.stores[n.stores.carrier == "PHS"]
+    if len(new):
+        row["PHS_nodes_above_1GWh"] = int((new.e_nom_opt > 1e3).sum())
+        row["PHS_nodes_at_limit"] = " ".join(new.index[new.e_nom_opt > 0.99 * new.e_nom_max].str.removesuffix(" PHS"))
+        row["PHS_share_of_potential"] = new.e_nom_opt.sum() / new.e_nom_max.sum()
+        turbines = n.links[n.links.carrier == "PHS turbine"]
+        row["PHS_turbine_GW"] = (turbines.p_nom_opt * turbines.efficiency).sum() / 1e3
+        row["PHS_where_TWh"] = by_country(new.e_nom_opt, 1e6)
+    return row
+
+
+def location_facts(n):
+    row = {}
+    nh3 = n.stores.e_nom_opt[n.stores.carrier == "NH3"]
+    if len(nh3):
+        row["NH3_where_TWh"] = by_country(nh3, 1e6)
+    su = n.storage_units[n.storage_units.carrier == "H2 cavern"]
+    if len(su):
+        built = su.p_nom_opt * su.max_hours
+        row["H2_cavern_where_TWh"] = by_country(built, 1e6)
+        row["H2_cavern_largest_share_of_potential"] = (su.p_nom_opt / su.p_nom_max).max()
+    for carrier, name in (("H2 electrolysis", "electrolysis"), ("NH3 synthesis", "synthesis"), ("CCGT NH3", "NH3_CCGT"), ("CCGT H2", "H2_CCGT")):
+        links = n.links[n.links.carrier == carrier]
+        if len(links):
+            row[f"{name}_where_GW"] = by_country(links.p_nom_opt * links.efficiency, 1e3)
+    return row
+
+
+def surplus_facts(n):
+    w = n.snapshot_weightings.generators
+    electrolysis = n.links.index[n.links.carrier == "H2 electrolysis"]
+    synthesis = n.links.index[n.links.carrier == "NH3 synthesis"]
+    if not len(synthesis):
+        return {}
+    vre = n.generators.index[n.generators.carrier.isin(VRE)]
+    available = n.get_switchable_as_dense("Generator", "p_max_pu")[vre] * n.generators.p_nom_opt[vre]
+    curtailed = (available - n.generators_t.p[vre]).clip(lower=0)
+    curtailed = curtailed.T.groupby(n.generators.bus[vre]).sum().T
+    use = n.links_t.p0[electrolysis].clip(lower=0).T.groupby(n.links.bus0[electrolysis]).sum().T
+    use = use.add(n.links_t.p2[synthesis].clip(lower=0).T.groupby(n.links.bus2[synthesis]).sum().T, fill_value=0.0)
+    total = use.mul(w, axis=0).sum().sum()
+    covered = use.clip(upper=curtailed.reindex(columns=use.columns, fill_value=0.0))
+    low_price = use.where(n.buses_t.marginal_price[use.columns] < SURPLUS_PRICE, 0.0)
+    return {
+        "chain_electricity_TWh": total / 1e6,
+        "chain_share_covered_by_curtailment": covered.mul(w, axis=0).sum().sum() / total,
+        "chain_share_at_price_below_1": low_price.mul(w, axis=0).sum().sum() / total,
+        "vre_curtailed_TWh": curtailed.mul(w, axis=0).sum().sum() / 1e6,
+    }
+
+
 def facts(n):
     w = n.snapshot_weightings.generators
     demand = n.loads_t.p_set.mul(w, axis=0).sum().sum()
@@ -85,6 +150,9 @@ def facts(n):
     for carrier in STORE_LINKS:
         row.update(store_facts(n, carrier))
     row.update(cavern_facts(n))
+    row.update(pumped_hydro_facts(n))
+    row.update(location_facts(n))
+    row.update(surplus_facts(n))
 
     # electricity delivered by ammonia CCGTs, by month
     idx = n.links.index[n.links.carrier == "CCGT NH3"]
@@ -134,5 +202,9 @@ if __name__ == "__main__":
         else:
             print(f"missing: {path.name}")
     table = pd.DataFrame(rows)
-    pd.set_option("display.width", 200)
-    print(table.to_string(float_format=lambda v: f"{v:,.3f}"))
+    pd.set_option("display.width", 250)
+    pd.set_option("display.max_colwidth", 60)
+    print(table.map(lambda v: f"{v:,.3f}" if isinstance(v, float) else v).to_string())
+    out = RESULTS.parent / f"paper_facts_{SET}.csv"
+    table.to_csv(out)
+    print(f"written: {out}")

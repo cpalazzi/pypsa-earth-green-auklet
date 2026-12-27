@@ -1,11 +1,13 @@
 """PyPSA-Earth figures for the green-caribou paper: capacity map and storage state of charge.
 
-Usage: .venv/bin/python notebooks/paper_figures.py [OPTS] [OUTDIR]
-  OPTS   opts wildcard of the solved network (default Co2zero-3h-NH3-TD30-Caverns)
+Usage: .venv/bin/python notebooks/paper_figures.py [OPTS] [OUTDIR] [NETWORKS]
+  OPTS   opts wildcard of the solved network (default Co2zero-3h-NH3-TD30-Caverns-PHS)
   OUTDIR folder for the PNGs (default ../green-caribou-paper/paper/images)
+  NETWORKS folder of the solved networks (default results/europe-year-140/networks)
 
 The map follows notebook 01 (capacity by bus, output basis). It leaves out load-shedding
-pseudo-generators, transmission links (DC, B2B, pipelines) and the internal hydrogen store links.
+pseudo-generators, transmission links (DC, B2B, pipelines) and the internal hydrogen store links. New
+pumped hydro is counted with the existing plants, once, at its turbines' output.
 """
 import sys
 from pathlib import Path
@@ -23,7 +25,7 @@ from cartopy.mpl.ticker import LatitudeFormatter, LongitudeFormatter
 from matplotlib.patches import Circle, FancyBboxPatch, Wedge
 
 ROOT = Path(__file__).resolve().parents[1]
-OPTS = sys.argv[1] if len(sys.argv) > 1 else "Co2zero-3h-NH3-TD30-Caverns"
+OPTS = sys.argv[1] if len(sys.argv) > 1 else "Co2zero-3h-NH3-TD30-Caverns-PHS"
 OUTDIR = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT.parents[1] / "green-caribou-paper/paper/images"
 NAME = "co2_zero_nh3"
 
@@ -42,7 +44,7 @@ TECH_COLORS = {
     "H2 electrolysis": "#ff29d2", "CCGT H2": "#8b3186", "NH3 synthesis": "#46a88c", "CCGT NH3": "#1b5e4a",
     "H2": "#ff29d2", "NH3": "#46a88c", "battery": "#aa1a0d", "hydro": "#08306b",
 }
-NOT_CAPACITY = {"DC", "B2B", "H2 pipeline", "NH3 pipeline", "H2 compressor", "H2 store discharge"}
+NOT_CAPACITY = {"DC", "B2B", "H2 pipeline", "NH3 pipeline", "H2 compressor", "H2 store discharge", "PHS pump"}
 # Legend names for readers of the paper.
 DISPLAY = {"onwind": "onshore wind", "offwind-ac": "offshore wind (AC)", "offwind-dc": "offshore wind (DC)",
            "ror": "run-of-river hydro", "CCGT": "gas CCGT", "OCGT": "gas OCGT", "H2 electrolysis": "electrolysis",
@@ -81,6 +83,7 @@ def capacity_by_bus(n):
     links["bus"] = links.apply(node_bus, axis=1)
     links = links.dropna(subset=["bus"])
     links["out"] = links.p_nom_opt * links.efficiency.fillna(1.0)
+    links["carrier"] = links.carrier.replace("PHS turbine", "hydro storage")
     su = n.storage_units[n.storage_units.carrier != "H2 cavern"].assign(carrier="hydro storage")
     cap = pd.concat([cap, links.groupby(["bus", "carrier"]).out.sum().unstack(fill_value=0.0),
                      su.groupby(["bus", "carrier"]).p_nom_opt.sum().unstack(fill_value=0.0)])
@@ -164,13 +167,17 @@ def plot_soc(n, path):
     if "NH3" in soc:
         top.plot(soc.index, soc["NH3"] / 1e6, color=TECH_COLORS["NH3"], linewidth=1.4, label="NH$_3$")
     top.set_ylabel("State of charge (TWh)")
-    for carrier, label in (("battery", "Battery"), ("H2", "H$_2$ tanks")):
-        if carrier in soc:
-            bottom.plot(soc.index, soc[carrier] / 1e6, color=TECH_COLORS[carrier], linewidth=0.8, label=label)
+    pumped = n.storage_units_t.state_of_charge[n.storage_units.index[n.storage_units.carrier == "PHS"]].sum(axis=1)
+    if "PHS" in soc:
+        pumped = pumped + soc["PHS"]
+    traces = {"battery": ("Battery", soc.get("battery")), "hydro": ("Pumped hydro", pumped), "H2": ("H$_2$ tanks", soc.get("H2"))}
+    for carrier, (label, trace) in traces.items():
+        if trace is not None:
+            bottom.plot(soc.index, trace / 1e6, color=TECH_COLORS[carrier], linewidth=0.8, label=label)
     bottom.set_ylabel("State of charge (TWh)")
     # Headroom above the battery trace, which spans the whole year, so its key does not cover it.
     bottom.set_ylim(0, 1.35 * bottom.get_ylim()[1])
-    for ax, loc, ncol in ((top, "center right", 1), (bottom, "upper right", 2)):
+    for ax, loc, ncol in ((top, "center right", 1), (bottom, "upper right", 3)):
         ax.grid(alpha=0.3)
         ax.legend(loc=loc, ncol=ncol, frameon=False)
         ax.yaxis.set_major_locator(mticker.MaxNLocator(5))
@@ -180,7 +187,8 @@ def plot_soc(n, path):
 
 
 if __name__ == "__main__":
-    net = pypsa.Network(str(ROOT / f"results/europe-year-140/networks/elec_s_140_ec_lcopt_{OPTS}.nc"))
+    networks = Path(sys.argv[3]) if len(sys.argv) > 3 else ROOT / "results/europe-year-140/networks"
+    net = pypsa.Network(str(networks / f"elec_s_140_ec_lcopt_{OPTS}.nc"))
     OUTDIR.mkdir(parents=True, exist_ok=True)
     plot_map(net, OUTDIR / f"pypsa_generation_map_{NAME}.png")
     plot_soc(net, OUTDIR / f"pypsa_soc_{NAME}.png")
