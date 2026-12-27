@@ -44,6 +44,7 @@ What it does:
 - Runs `solve_all_networks` for non-sector scenarios
 - Includes profile preflight checks using `arc_check_run_inputs.sh`
 - Supports the H2-power scenario (`Store: [H2]` and `Link: [CCGT H2]`)
+- With `ARC_ALLOWED_RULES` set, stops if the dry-run lists any other rule
 
 Usage:
 ```bash
@@ -63,6 +64,18 @@ sbatch ../arc/jobs/02_build_networks_and_solve_power.sh \
   configs/scenarios/config.europe-year-140-co2-zero-h2-power.yaml
 ```
 
+### `submit_in_own_copies.sh` and `collect_own_copies.sh`
+Submit scenarios that share a `run.name` so that they run at the same time.
+
+Job 02 rebuilds the intermediate networks of `networks/<run.name>/`, so two scenarios with the same `run.name` cannot run at the same time in one folder. `submit_in_own_copies.sh` gives each job a working copy, `_runs/<campaign>/<label>/`, that reads the shared network and data through links and writes its own intermediates, results and logs. Each job stops before it builds anything if its dry-run lists a rule beyond those that follow `elec_s_140.nc` (`ARC_ALLOWED_RULES` in job 02). The runs, with their resources, are listed in a file in `arc/runs/`.
+
+Usage:
+```bash
+cd pypsa-earth
+bash ../arc/submit_in_own_copies.sh 2026-12-27 ../arc/runs/2026-12-27.tsv     # add --dry-run to only make the copies
+bash ../arc/collect_own_copies.sh 2026-12-27                                  # move finished results to results/
+```
+
 ## Directory Structure on ARC
 
 ```
@@ -73,6 +86,7 @@ sbatch ../arc/jobs/02_build_networks_and_solve_power.sh \
 │   │   ├── configs/scenarios/
 │   │   └── scripts/
 │   ├── arc/
+│   ├── _runs/                 (working copies of submit_in_own_copies.sh)
 │   ├── notebooks/
 │   └── results/
 ├── envs/

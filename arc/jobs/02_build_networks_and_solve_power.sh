@@ -7,7 +7,7 @@
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=128G
 #SBATCH --time=08:00:00
-#SBATCH --mail-type=BEGIN,END
+#SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=carlo.palazzi@eng.ox.ac.uk
 
 if [[ $# -lt 2 ]]; then
@@ -34,10 +34,8 @@ set -euo pipefail
 SCENARIO="$1"
 shift 1
 CONFIG_FILES=("$@")
-CONFIG_ARGS=()
-for cfg in "${CONFIG_FILES[@]}"; do
-  CONFIG_ARGS+=("--configfile" "$cfg")
-done
+# One --configfile with every file after it: Snakemake 7 keeps only the last of repeated options.
+CONFIG_ARGS=(--configfile "${CONFIG_FILES[@]}")
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEFAULT_WORKDIR="$(cd "$SCRIPT_DIR/../../.." && pwd)"
@@ -54,10 +52,7 @@ if [[ ! -f "$WORKDIR/Snakefile" ]]; then
       NEW_CONFIGS+=("${cfg#pypsa-earth/}")
     done
     CONFIG_FILES=("${NEW_CONFIGS[@]}")
-    CONFIG_ARGS=()
-    for cfg in "${CONFIG_FILES[@]}"; do
-      CONFIG_ARGS+=("--configfile" "$cfg")
-    done
+    CONFIG_ARGS=(--configfile "${CONFIG_FILES[@]}")
   elif [[ -f "$DEFAULT_WORKDIR/Snakefile" ]]; then
     echo "WARN: No Snakefile in WORKDIR '$WORKDIR'; falling back to '$DEFAULT_WORKDIR'" >&2
     WORKDIR="$DEFAULT_WORKDIR"
@@ -196,6 +191,20 @@ fi
 if grep -Eq '^rule build_renewable_profiles:' "$DRYRUN_LOG"; then
   echo "WARN: Dry-run includes build_renewable_profiles; continuing because prerequisite files were validated." >&2
   echo "WARN: Using --rerun-triggers ${RERUN_TRIGGERS} to avoid metadata-only reruns where possible." >&2
+fi
+
+# With ARC_ALLOWED_RULES set (rule names separated by spaces), stop if the dry-run lists any other rule,
+# so that a run meant to reuse the shared network cannot rebuild it.
+DRYRUN_RULES=$(sed -nE 's/^(local)?(rule|checkpoint) ([A-Za-z0-9_]+):$/\3/p' "$DRYRUN_LOG" | sort -u)
+echo "Rules to run: $(tr '\n' ' ' <<< "$DRYRUN_RULES")"
+if [[ -n "${ARC_ALLOWED_RULES:-}" ]]; then
+  OTHER_RULES=$(grep -vxF -f <(tr ' ' '\n' <<< "$ARC_ALLOWED_RULES") <<< "$DRYRUN_RULES" || true)
+  if [[ -n "$OTHER_RULES" ]]; then
+    echo "ERROR: Dry-run lists rules outside ARC_ALLOWED_RULES: $(tr '\n' ' ' <<< "$OTHER_RULES")" >&2
+    grep -E '^ *reason:' "$DRYRUN_LOG" | sort | uniq -c >&2 || true
+    rm -f "$DRYRUN_LOG"
+    exit 2
+  fi
 fi
 rm -f "$DRYRUN_LOG"
 

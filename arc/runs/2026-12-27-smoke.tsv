@@ -1,0 +1,2 @@
+# Smoke test of the workflow with new pumped hydro, at 24 h resolution (27 Dec 2026)
+smoke-24h	interactive	8	64G	02:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-caverns-phs.yaml	Co2zero-24h-NH3-TD30-Caverns-PHS

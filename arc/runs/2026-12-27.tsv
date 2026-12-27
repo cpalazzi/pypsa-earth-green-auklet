@@ -1,0 +1,31 @@
+# Runs with new pumped hydro (27 Dec 2026), submitted with arc/submit_in_own_copies.sh:
+# label	partition	CPUs	memory	time limit	config file	opts to solve, where not all of the config's
+# Paper (green-caribou): new pumped hydro at technology-data's cost
+co2-zero-td30-phs	short	16	128G	08:00:00	configs/scenarios/config.europe-year-140-co2-zero-td30-phs.yaml	
+co2-zero-h2-td30-caverns-phs	short	16	128G	08:00:00	configs/scenarios/config.europe-year-140-co2-zero-h2-td30-caverns-phs.yaml	
+co2-zero-nh3-td30-caverns-phs	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-caverns-phs.yaml	
+co2-price-nh3-td30-caverns-phs	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-price-nh3-td30-caverns-phs.yaml	
+co2-zero-nh3-td30-caverns-phs-cheapbatt	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-caverns-phs-cheapbatt.yaml	
+co2-zero-h2-td30-phs	short	16	128G	08:00:00	configs/scenarios/config.europe-year-140-co2-zero-h2-td30-phs.yaml	
+co2-zero-nh3-td30-phs	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-phs.yaml	
+co2-price-nh3-td30-phs	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-price-nh3-td30-phs.yaml	
+co2-zero-nh3-td30-phs-cheapbatt	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-phs-cheapbatt.yaml	
+# The run at 1 h: on short, whose 12 h may be too few, and on medium in case they are
+co2-zero-nh3-td30-caverns-phs-1h	short	48	350G	12:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-caverns-phs-1h.yaml	
+co2-zero-nh3-td30-caverns-phs-1h-medium	medium	48	350G	2-00:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-caverns-phs-1h.yaml	
+# Paper: new pumped hydro at the cost of the analytical model's plant
+co2-zero-td30-cheapphs	short	16	128G	08:00:00	configs/scenarios/config.europe-year-140-co2-zero-td30-cheapphs.yaml	
+co2-zero-h2-td30-caverns-cheapphs	short	16	128G	08:00:00	configs/scenarios/config.europe-year-140-co2-zero-h2-td30-caverns-cheapphs.yaml	
+co2-zero-nh3-td30-caverns-cheapphs	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-caverns-cheapphs.yaml	
+co2-zero-nh3-td30-cheapphs	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-cheapphs.yaml	
+# Low-cost nuclear (tartan-tortoise)
+co2-zero-td30-phs-nuclear	short	16	128G	08:00:00	configs/scenarios/config.europe-year-140-co2-zero-td30-phs-nuclear.yaml	
+co2-zero-nh3-td30-caverns-phs-nuclear-c0.88	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-caverns-phs-nuclear.yaml	Co2zero-3h-NH3-TD30-Caverns-PHS-nuclear+c0.88
+co2-zero-nh3-td30-caverns-phs-nuclear-c0.62	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-caverns-phs-nuclear.yaml	Co2zero-3h-NH3-TD30-Caverns-PHS-nuclear+c0.62
+co2-zero-nh3-td30-caverns-phs-nuclear-c0.31	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-caverns-phs-nuclear.yaml	Co2zero-3h-NH3-TD30-Caverns-PHS-nuclear+c0.31
+co2-zero-nh3-td30-caverns-phs-nh3dem-nuclear-c0.62	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-caverns-phs-nh3dem-nuclear.yaml	Co2zero-3h-NH3-TD30-Caverns-PHS-NH3dem-nuclear+c0.62
+co2-zero-nh3-td30-caverns-phs-nh3dem-nuclear-c0.31	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-caverns-phs-nh3dem-nuclear.yaml	Co2zero-3h-NH3-TD30-Caverns-PHS-NH3dem-nuclear+c0.31
+co2-price-300-nh3-td30-caverns-phs-nuclear-c0.62	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-price-300-500-nh3-td30-caverns-phs-nuclear.yaml	Co2nocap-Ep300-3h-NH3-TD30-Caverns-PHS-nuclear+c0.62
+co2-price-300-nh3-td30-caverns-phs-nuclear-c0.31	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-price-300-500-nh3-td30-caverns-phs-nuclear.yaml	Co2nocap-Ep300-3h-NH3-TD30-Caverns-PHS-nuclear+c0.31
+co2-price-500-nh3-td30-caverns-phs-nuclear-c0.62	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-price-300-500-nh3-td30-caverns-phs-nuclear.yaml	Co2nocap-Ep500-3h-NH3-TD30-Caverns-PHS-nuclear+c0.62
+co2-price-500-nh3-td30-caverns-phs-nuclear-c0.31	short	24	192G	12:00:00	configs/scenarios/config.europe-year-140-co2-price-300-500-nh3-td30-caverns-phs-nuclear.yaml	Co2nocap-Ep500-3h-NH3-TD30-Caverns-PHS-nuclear+c0.31
