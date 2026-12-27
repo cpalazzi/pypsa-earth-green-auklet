@@ -2,7 +2,7 @@
 
 A research fork of [PyPSA-Earth](https://github.com/pypsa-meets-earth/pypsa-earth) v0.8.0 that extends its electricity-only workflow. It holds the PyPSA-Earth runs of two studies:
 
-- "An analytical cost model for green energy carriers" (green-caribou), which compares its analytical model with these runs. The runs use the code and configs at commit `2d5ac52`.
+- "An analytical cost model for green energy carriers" (green-caribou), which compares its analytical model with these runs. The runs use the code and configs at commit `f0f34f6`.
 - A follow-up study (tartan-tortoise) that runs the same model at a range of carbon prices.
 
 The model covers 35 European countries (the EU27 plus the UK, Norway, Switzerland, Serbia, Bosnia and Herzegovina, Albania, North Macedonia and Montenegro) in 140 nodes. It optimises one year at 3-hour resolution, with weather year 2013 and 2030 demand, and is solved with Gurobi.
@@ -18,7 +18,7 @@ The fork is kept so that the papers' runs can be reproduced; it is not maintaine
 - The cost file is set per scenario (`costs.file`). The 2030 cost sets come from the Danish Energy Agency's technology catalogues (`pypsa-earth/data/costs_dea2030.csv`) and from technology-data (`build_costs_td.py`).
 - Fixes for pumped-hydro storage durations, hydro capacities, duplicated OpenStreetMap lines and links, and the ratings of merged HVDC (high-voltage direct current) links, reported upstream in issues #2072 to #2075.
 
-[DEVELOPMENT_NOTES.md](DEVELOPMENT_NOTES.md) records every change and the green-caribou runs. The scenario configs are in `pypsa-earth/configs/scenarios/`. The green-caribou runs use the configs whose names contain `td30`, except the three `co2-price-sweep` configs, which hold the follow-up study's carbon-price runs.
+[DEVELOPMENT_NOTES.md](DEVELOPMENT_NOTES.md) records every change and the green-caribou runs. The scenario configs are in `pypsa-earth/configs/scenarios/`. The green-caribou runs use the configs whose names contain `phs`, listed in `arc/runs/2026-12-27.tsv`, except those that also contain `nuclear`, which belong to the follow-up study.
 
 ## Quick Start
 
