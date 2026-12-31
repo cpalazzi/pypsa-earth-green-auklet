@@ -17,7 +17,7 @@
 # Nuclear cost variants for tartan-tortoise (5 Dec 2026), otherwise the same as
 # config.europe-year-140-co2-zero-nh3-td30-caverns.yaml. The opts token nuclear+c<factor>
 # multiplies the capital cost of every nuclear generator by the factor in prepare_network.py:
-# 0.88, 0.62 and 0.31 give about 5700, 4000 and 2000 EUR/kW, against 6504 EUR/kW. Existing and
+# 0.88, 0.62, 0.31 and 0.1538 give about 5700, 4000, 2000 and 1000 EUR/kW, against 6504 EUR/kW. Existing and
 # new nuclear share these generators, at the 36 nodes with plants today, as in every other run;
 # tartan-tortoise's metrics hold the existing fleet's cost at 6504 EUR/kW.
 #
@@ -101,6 +101,7 @@ scenario:
   - Co2zero-3h-NH3-TD30-Caverns-PHS-nuclear+c0.88
   - Co2zero-3h-NH3-TD30-Caverns-PHS-nuclear+c0.62
   - Co2zero-3h-NH3-TD30-Caverns-PHS-nuclear+c0.31
+  - Co2zero-3h-NH3-TD30-Caverns-PHS-nuclear+c0.1538
   planning_horizons:
   - 2030
   sopts:

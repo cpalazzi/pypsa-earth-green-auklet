@@ -102,6 +102,8 @@ scenario:
   - Co2nocap-Ep0-3h-NH3-TD30-Caverns-PHS
   - Co2nocap-Ep50-3h-NH3-TD30-Caverns-PHS
   - Co2nocap-Ep100-3h-NH3-TD30-Caverns-PHS
+  - Co2nocap-Ep300-3h-NH3-TD30-Caverns-PHS
+  - Co2nocap-Ep400-3h-NH3-TD30-Caverns-PHS
   - Co2nocap-Ep500-3h-NH3-TD30-Caverns-PHS
   - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-Fossil0.25
   - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-Fossil2.5
