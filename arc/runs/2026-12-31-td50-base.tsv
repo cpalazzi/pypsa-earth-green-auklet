@@ -1,4 +1,4 @@
 # The network with 2050 generator costs that the runs of 2026-12-31-td50.tsv read. Submitted with:
 #   bash ../arc/submit_in_own_copies.sh 2026-12-31 ../arc/runs/2026-12-31-td50-base.tsv --build-base
 # label	partition	CPUs	memory	time limit	config file	opts to solve, where not all of the config's
-td50-base	short	8	128G	03:00:00	configs/scenarios/config.europe-year-140-co2-price-sweep-nh3-td50-caverns-cheapphs.yaml	
+td50-base	short	4	32G	01:00:00	configs/scenarios/config.europe-year-140-co2-price-sweep-nh3-td50-caverns-cheapphs.yaml	
