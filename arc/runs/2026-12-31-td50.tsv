@@ -7,7 +7,8 @@ co2-price-50-nh3-td50-caverns-cheapphs	short	24	144G	10:00:00	configs/scenarios/
 co2-price-60-nh3-td50-caverns-cheapphs	short	24	144G	10:00:00	configs/scenarios/config.europe-year-140-co2-price-sweep-nh3-td50-caverns-cheapphs.yaml	Co2nocap-Ep60-3h-NH3-TD50-Caverns-CheapPHS
 co2-price-100-nh3-td50-caverns-cheapphs	short	24	144G	10:00:00	configs/scenarios/config.europe-year-140-co2-price-sweep-nh3-td50-caverns-cheapphs.yaml	Co2nocap-Ep100-3h-NH3-TD50-Caverns-CheapPHS
 co2-price-500-nh3-td50-caverns-cheapphs	short	24	144G	10:00:00	configs/scenarios/config.europe-year-140-co2-price-sweep-nh3-td50-caverns-cheapphs.yaml	Co2nocap-Ep500-3h-NH3-TD50-Caverns-CheapPHS
-# Gas at 10, 100 and 200 EUR/MWh, with the other fossil fuels in proportion, at 60 EUR/t
+# Gas at 10, 100 and 200 EUR/MWh, with the other fossil fuels in proportion, at 60 EUR/t. The runs at 100 and 200 were
+# cancelled before they started: those of 2026-12-31-td50-nocoal.tsv replace them.
 co2-price-60-nh3-td50-caverns-cheapphs-fossil0.25	short	24	144G	10:00:00	configs/scenarios/config.europe-year-140-co2-price-sweep-nh3-td50-caverns-cheapphs.yaml	Co2nocap-Ep60-3h-NH3-TD50-Caverns-CheapPHS-Fossil0.25
 co2-price-60-nh3-td50-caverns-cheapphs-fossil2.5	short	24	144G	10:00:00	configs/scenarios/config.europe-year-140-co2-price-sweep-nh3-td50-caverns-cheapphs.yaml	Co2nocap-Ep60-3h-NH3-TD50-Caverns-CheapPHS-Fossil2.5
 co2-price-60-nh3-td50-caverns-cheapphs-fossil5	short	24	144G	10:00:00	configs/scenarios/config.europe-year-140-co2-price-sweep-nh3-td50-caverns-cheapphs.yaml	Co2nocap-Ep60-3h-NH3-TD50-Caverns-CheapPHS-Fossil5

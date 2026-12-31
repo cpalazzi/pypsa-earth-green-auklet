@@ -22,7 +22,10 @@
 # config.europe-year-140-co2-price-nh3-td30-caverns-phs.yaml, from which this config differs only in its
 # opts:
 #   Ep<p>          carbon price in EUR/t;
-#   Fossil<f>      price of every fossil fuel times f, which puts gas at 10, 100 and 200 EUR/MWh;
+#   Fossil<f>      price of every fossil fuel times f, which puts gas at 10, 100, 150 and 200 EUR/MWh;
+#   NoCoal         no coal or lignite plants, in the runs at 60 EUR/t with gas above 40 EUR/MWh. Lignite costs so
+#                  little per MWh that lignite plants would otherwise generate in place of gas plants, which hides
+#                  the gas price at which storage costs less than running gas plants;
 #   nuclear+c<f>   investment and fixed operating cost of nuclear times f, which puts the investment at
 #                  5000 and 1000 EUR/kW;
 #   NH3dem         a constant demand for fertiliser ammonia (ammonia_demand in config.default.yaml), met by
@@ -112,6 +115,9 @@ scenario:
   - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-Fossil0.25
   - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-Fossil2.5
   - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-Fossil5
+  - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-NoCoal-Fossil2.5
+  - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-NoCoal-Fossil3.75
+  - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-NoCoal-Fossil5
   - Co2nocap-Ep200-3h-NH3-TD30-Caverns-PHS-Fossil2.5
   - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-nuclear+c0.7688
   - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-nuclear+c0.1538
