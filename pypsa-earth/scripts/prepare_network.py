@@ -251,6 +251,21 @@ FOSSIL_FUEL = {
 }
 
 
+def remove_coal_plants(n):
+    """
+    Remove every plant that burns coal or lignite (opts NoCoal).
+
+    For runs with a high ``Fossil<factor>``, which multiplies the price of every fossil fuel. Lignite
+    costs so little per MWh that lignite plants then cost less to run than gas plants and generate in
+    their place. Without coal and lignite plants, the run shows the gas price at which storage costs
+    less than running gas plants.
+    """
+    plants = n.generators.index[n.generators.carrier.isin(["coal", "lignite"])]
+    capacity = n.generators.p_nom[plants].sum()
+    n.mremove("Generator", plants)
+    logger.info(f"Removed {len(plants)} coal and lignite plants of {capacity / 1e3:.1f} GW")
+
+
 def scale_fossil_fuel_cost(n, factor, costs):
     """
     Multiply the fuel cost of every fossil-fuelled generator by ``factor``.
@@ -544,6 +559,9 @@ if __name__ == "__main__":
             grey="NH3dem" in opts,
             grey_efficiency=snakemake.params.ammonia_demand["grey_efficiency"],
         )
+
+    if "NoCoal" in opts:
+        remove_coal_plants(n)
 
     # After the grey ammonia plants and before the emission prices.
     for o in opts:
