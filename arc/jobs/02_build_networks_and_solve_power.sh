@@ -175,11 +175,13 @@ echo "Gurobi license: ${GRB_LICENSE_FILE:-(none set)}"
 export PROJ_LIB=${PROJ_LIB:-"$PYPSA_ENV/share/proj"}
 export PROJ_DATA=${PROJ_DATA:-"$PYPSA_ENV/share/proj"}
 RERUN_TRIGGERS=${ARC_SNAKE_RERUN_TRIGGERS:-mtime}
+# ARC_TARGET stops at a network instead of solving (submit_in_own_copies.sh --build-base).
+TARGET=${ARC_TARGET:-solve_all_networks}
 
 DRYRUN_LOG=$(mktemp)
 if ! "$SNAKEMAKE" \
   -n \
-  solve_all_networks \
+  "$TARGET" \
   --rerun-triggers "${RERUN_TRIGGERS}" \
   "${CONFIG_ARGS[@]}" >"$DRYRUN_LOG" 2>&1; then
   echo "ERROR: Dry-run for power solve failed. See output below:" >&2
@@ -223,7 +225,7 @@ export GRB_THREADS=${GRB_THREADS:-$CPUS}
 LATENCY_WAIT=${ARC_SNAKE_LATENCY_WAIT:-60}
 
 "$SNAKEMAKE" \
-  solve_all_networks \
+  "$TARGET" \
   --rerun-triggers "${RERUN_TRIGGERS}" \
   "${CONFIG_ARGS[@]}" \
   -j "${CPUS}" \

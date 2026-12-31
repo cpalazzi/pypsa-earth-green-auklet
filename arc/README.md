@@ -45,6 +45,7 @@ What it does:
 - Includes profile preflight checks using `arc_check_run_inputs.sh`
 - Supports the H2-power scenario (`Store: [H2]` and `Link: [CCGT H2]`)
 - With `ARC_ALLOWED_RULES` set, stops if the dry-run lists any other rule
+- With `ARC_TARGET` set, builds that file instead of solving
 
 Usage:
 ```bash
@@ -74,6 +75,12 @@ Usage:
 cd pypsa-earth
 bash ../arc/submit_in_own_copies.sh 2026-12-27 ../arc/runs/2026-12-27.tsv     # add --dry-run to only make the copies
 bash ../arc/collect_own_copies.sh 2026-12-27                                  # move finished results to results/
+```
+
+Generator costs enter the network at `add_electricity`, so runs with 2050 costs cannot read the shared network, which has 2030 costs; the script refuses them. One job first builds a network with 2050 costs in its own copy (`--build-base`), and once it has finished the runs read that network (`--base`):
+```bash
+bash ../arc/submit_in_own_copies.sh 2026-12-31 ../arc/runs/2026-12-31-td50-base.tsv --build-base
+bash ../arc/submit_in_own_copies.sh 2026-12-31 ../arc/runs/2026-12-31-td50.tsv --base td50-base
 ```
 
 ## Directory Structure on ARC
