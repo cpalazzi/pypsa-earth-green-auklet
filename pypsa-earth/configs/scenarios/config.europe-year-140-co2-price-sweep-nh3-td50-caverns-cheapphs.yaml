@@ -31,6 +31,7 @@
 #                  5000 and 1000 EUR/kW;
 #   NH3dem         a constant demand for fertiliser ammonia (ammonia_demand in config.default.yaml), met by
 #                  synthesis or by existing grey plants, at 500 EUR/t only.
+# One run changes two values, 200 EUR/t with gas at 100 EUR/MWh, to test how the two prices act together.
 
 version: 0.8.0
 tutorial: false
@@ -116,6 +117,7 @@ scenario:
   - Co2nocap-Ep60-3h-NH3-TD50-Caverns-CheapPHS-Fossil0.25
   - Co2nocap-Ep60-3h-NH3-TD50-Caverns-CheapPHS-Fossil2.5
   - Co2nocap-Ep60-3h-NH3-TD50-Caverns-CheapPHS-Fossil5
+  - Co2nocap-Ep200-3h-NH3-TD50-Caverns-CheapPHS-Fossil2.5
   - Co2nocap-Ep60-3h-NH3-TD50-Caverns-CheapPHS-nuclear+c0.7688
   - Co2nocap-Ep60-3h-NH3-TD50-Caverns-CheapPHS-nuclear+c0.1538
   planning_horizons:
