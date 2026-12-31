@@ -24,7 +24,9 @@
 #   Ep<p>          carbon price in EUR/t;
 #   Fossil<f>      price of every fossil fuel times f, which puts gas at 10, 100 and 200 EUR/MWh;
 #   nuclear+c<f>   investment and fixed operating cost of nuclear times f, which puts the investment at
-#                  5000 and 1000 EUR/kW.
+#                  5000 and 1000 EUR/kW;
+#   NH3dem         a constant demand for fertiliser ammonia (ammonia_demand in config.default.yaml), met by
+#                  synthesis or by existing grey plants, at 500 EUR/t only.
 
 version: 0.8.0
 tutorial: false
@@ -105,6 +107,7 @@ scenario:
   - Co2nocap-Ep300-3h-NH3-TD30-Caverns-PHS
   - Co2nocap-Ep400-3h-NH3-TD30-Caverns-PHS
   - Co2nocap-Ep500-3h-NH3-TD30-Caverns-PHS
+  - Co2nocap-Ep500-3h-NH3-TD30-Caverns-PHS-NH3dem
   - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-Fossil0.25
   - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-Fossil2.5
   - Co2nocap-Ep60-3h-NH3-TD30-Caverns-PHS-Fossil5

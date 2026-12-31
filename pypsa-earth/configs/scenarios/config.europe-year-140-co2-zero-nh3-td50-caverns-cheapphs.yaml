@@ -22,7 +22,8 @@
 # build_phs_potentials.py, at the cost of the plant in the green-caribou analytical model (costs, below).
 # Otherwise as config.europe-year-140-co2-zero-nh3-td30-caverns-cheapphs.yaml.
 # Lower costs of nuclear (nuclear+c<f>, times its investment and fixed operating cost): 0.62, 0.31 and 0.1538
-# give about 4000, 2000 and 1000 EUR/kW, against 6504 EUR/kW.
+# give about 4000, 2000 and 1000 EUR/kW, against 6504 EUR/kW. NH3dem adds a constant demand for fertiliser
+# ammonia (ammonia_demand in config.default.yaml), which only synthesis can meet at zero CO2.
 
 version: 0.8.0
 tutorial: false
@@ -98,6 +99,7 @@ scenario:
   clusters: [140]
   opts:
   - Co2zero-3h-NH3-TD50-Caverns-CheapPHS
+  - Co2zero-3h-NH3-TD50-Caverns-CheapPHS-NH3dem
   - Co2zero-3h-NH3-TD50-Caverns-CheapPHS-nuclear+c0.62
   - Co2zero-3h-NH3-TD50-Caverns-CheapPHS-nuclear+c0.31
   - Co2zero-3h-NH3-TD50-Caverns-CheapPHS-nuclear+c0.1538

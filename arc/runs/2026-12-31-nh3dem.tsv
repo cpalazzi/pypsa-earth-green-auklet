@@ -1,0 +1,6 @@
+# As 2026-12-31.tsv, with a demand for fertiliser ammonia (NH3dem): at 500 EUR/t, where ammonia storage is
+# competitive without the demand, and at zero CO2. Submitted with:
+#   bash ../arc/submit_in_own_copies.sh 2026-12-31 ../arc/runs/2026-12-31-nh3dem.tsv
+# label	partition	CPUs	memory	time limit	config file	opts to solve, where not all of the config's
+co2-price-500-nh3-td30-caverns-phs-nh3dem	short	24	144G	10:00:00	configs/scenarios/config.europe-year-140-co2-price-sweep-nh3-td30-caverns-phs.yaml	Co2nocap-Ep500-3h-NH3-TD30-Caverns-PHS-NH3dem
+co2-zero-nh3-td30-caverns-phs-nh3dem	short	24	144G	10:00:00	configs/scenarios/config.europe-year-140-co2-zero-nh3-td30-caverns-phs-nh3dem-nuclear.yaml	Co2zero-3h-NH3-TD30-Caverns-PHS-NH3dem

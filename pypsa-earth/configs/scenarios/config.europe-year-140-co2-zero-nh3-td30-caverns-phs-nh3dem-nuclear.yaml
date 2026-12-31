@@ -23,7 +23,8 @@
 # config.europe-year-140-co2-zero-nh3-td30-caverns-nh3dem.yaml: NH3dem at zero CO2, with the opts
 # token nuclear+c<factor> multiplying the capital cost of every nuclear generator in
 # prepare_network.py by 0.62 and 0.31, about 4000 and 2000 EUR/kW against 6504 EUR/kW, as in
-# config.europe-year-140-co2-zero-nh3-td30-caverns-nuclear.yaml.
+# config.europe-year-140-co2-zero-nh3-td30-caverns-nuclear.yaml. The run without the token (31 Dec 2026) has
+# nuclear at 6504 EUR/kW.
 #
 # New pumped hydro (27 Dec 2026): at nodes with existing hydro, up to the potential in
 # build_phs_potentials.py, at technology-data's cost (its Pumped-Storage-Hydro rows). Otherwise as
@@ -102,6 +103,7 @@ scenario:
   ll: ["copt"]
   clusters: [140]
   opts:
+  - Co2zero-3h-NH3-TD30-Caverns-PHS-NH3dem
   - Co2zero-3h-NH3-TD30-Caverns-PHS-NH3dem-nuclear+c0.62
   - Co2zero-3h-NH3-TD30-Caverns-PHS-NH3dem-nuclear+c0.31
   planning_horizons:
