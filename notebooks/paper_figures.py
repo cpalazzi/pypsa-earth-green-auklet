@@ -6,9 +6,10 @@ Usage: .venv/bin/python notebooks/paper_figures.py [OPTS] [OUTDIR] [NETWORKS]
   NETWORKS folder of the solved networks (default results/europe-year-140/networks)
 
 The map follows notebook 01 (capacity by bus, output basis). It leaves out load-shedding
-pseudo-generators, transmission links (DC, B2B, pipelines) and the internal hydrogen store links. New
-pumped hydro is counted with the existing plants, once, at its turbines' output. The state of charge is shown over
-the year for the seasonal stores, and over four typical weeks for the stores that cycle within days.
+pseudo-generators, transmission links (DC, B2B, pipelines) and the internal hydrogen store links. Pumped
+hydro is existing and new plants together; the map counts the new ones once, at their turbines' output. The state
+of charge is shown over the year for the seasonal stores, and over four typical weeks for the stores that cycle
+within days.
 """
 import sys
 from pathlib import Path
@@ -154,14 +155,25 @@ def plot_map(n, path):
     plt.close(fig)
 
 
+def existing_pumped_hydro(n):
+    """Names of the existing pumped hydro plants, which are storage units of a fixed size; the new ones are stores."""
+    return n.storage_units.index[n.storage_units.carrier == "PHS"]
+
+
 def typical_weeks(n, carriers=("battery", "PHS"), weeks=4):
-    """The four weeks, from a Monday, in which these stores cycle at the rate closest to their year's average."""
+    """The four weeks, from a Monday, in which these stores cycle at the rate closest to their year's average.
+
+    Existing and new pumped hydro count as one store, by the energy drawn from their reservoirs.
+    """
     w = n.snapshot_weightings.generators
     discharged = {}
     for carrier in carriers:
         stores = n.stores.index[n.stores.carrier == carrier]
         discharged[carrier] = n.stores_t.p[stores].clip(lower=0).mul(w, axis=0).sum(axis=1)
     discharged = pd.DataFrame(discharged)
+    existing = existing_pumped_hydro(n)
+    drawn = n.storage_units_t.p[existing].clip(lower=0) / n.storage_units.efficiency_dispatch[existing]
+    discharged["PHS"] += drawn.mul(w, axis=0).sum(axis=1)
     discharged = discharged.loc[:, discharged.sum() > 0]
     length = pd.Timedelta(weeks=weeks)
     starts = pd.date_range(n.snapshots[0], n.snapshots[-1] - length, freq="W-MON")
@@ -189,8 +201,10 @@ def plot_soc(n, path):
     # Stores that cycle within days, over four typical weeks, which the upper panel shades.
     start, end = typical_weeks(n)
     top.axvspan(start, end, color="#ececec", zorder=0)
+    existing = n.storage_units_t.state_of_charge[existing_pumped_hydro(n)].sum(axis=1)
+    soc["PHS"] = existing.add(soc.get("PHS", 0.0))
     weeks = soc[(soc.index >= start) & (soc.index <= end)]
-    for carrier, label, color in (("battery", "Battery", "battery"), ("PHS", "New pumped hydro", "hydro"), ("H2", "H$_2$ tanks", "H2")):
+    for carrier, label, color in (("battery", "Battery", "battery"), ("PHS", "Pumped hydro", "hydro"), ("H2", "H$_2$ tanks", "H2")):
         if carrier in weeks:
             bottom.plot(weeks.index, weeks[carrier] / 1e6, color=TECH_COLORS[color], linewidth=1.4, label=label)
     bottom.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=mdates.MO))
